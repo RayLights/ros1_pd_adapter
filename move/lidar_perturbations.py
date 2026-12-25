@@ -182,6 +182,9 @@ class LidarPerturberNode:
 
                     # 3. Apply Perturbation
                     if self.perturbation_name in ["spatial_alignment_noise", "fulltrajectory_noise"]:
+                        if self.latest_odom is None:
+                            rospy.logwarn_throttle(2, f"Waiting for the vehicle pose on {self.odom_topic}...")
+                            continue
                         # Construct the 4x4 original pose matrix from /odom
                         trans = [self.latest_odom.pose.pose.position.x, self.latest_odom.pose.pose.position.y, self.latest_odom.pose.pose.position.z]
                         rot = [self.latest_odom.pose.pose.orientation.x, self.latest_odom.pose.pose.orientation.y, self.latest_odom.pose.pose.orientation.z, self.latest_odom.pose.pose.orientation.w]
@@ -191,7 +194,7 @@ class LidarPerturberNode:
                         
                         if self.perturbation_name == "spatial_alignment_noise":
                             # Apply static sensor misalignment
-                            noisy_pose = self.perturber.perturbation(ori_pose, self.perturbation_name, self.intensity)
+                            noisy_pose = self.perturber.perturbation(ori_pose.copy(), self.perturbation_name, self.intensity)
                             error_matrix = np.dot(np.linalg.inv(ori_pose), noisy_pose)
                             xyz1 = np.ones((points_np.shape[0], 4))
                             xyz1[:, :3] = points_np[:, :3]
