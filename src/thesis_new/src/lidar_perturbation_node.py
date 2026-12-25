@@ -36,14 +36,14 @@ class LidarPerturberNode:
             "lidar_crosstalk_noise",
             "density_dec_global",
             "cutout_local",
-            "gaussian_noise", #14
+            "gaussian_noise_lidar", #14
             "uniform_noise",
-            "impulse_noise",
+            "impulse_noise_lidar",
             "fov_filter",
             "fulltrajectory_noise",  
             "spatial_alignment_noise", #19
             "temporal_alignment_noise", 
-            "fast_rain_sim",
+            "fast_rain",
             "fast_fog", #22
             "fast_snow"
         ]
@@ -111,16 +111,21 @@ class LidarPerturberNode:
                     points_np[:,4] = pc_struct['ring']
 
                     # 3. Apply Perturbation
-                    if self.perturbation_name == "spatial_alignment_noise":
+                    if self.perturbation_name in ("spatial_alignment_noise", "fulltrajectory_noise"):
+                        if self.latest_odom is None:
+                            rospy.logwarn_throttle(2, f"Waiting for the vehicle pose on {self.odom_topic}...")
+                            continue
+
                         # Construct the 4x4 original pose matrix from /odom
                         trans = [self.latest_odom.pose.pose.position.x, self.latest_odom.pose.pose.position.y, self.latest_odom.pose.pose.position.z]
                         rot = [self.latest_odom.pose.pose.orientation.x, self.latest_odom.pose.pose.orientation.y, self.latest_odom.pose.pose.orientation.z, self.latest_odom.pose.pose.orientation.w]
                         
                         ori_pose = tr.quaternion_matrix(rot)
                         ori_pose[0:3, 3] = trans
-                        
+
+                    if self.perturbation_name == "spatial_alignment_noise":
                         # Get the noisy pose from the 3D_Corruptions_AD function
-                        noisy_pose = self.perturber.perturbation(ori_pose, self.perturbation_name, self.intensity)
+                        noisy_pose = self.perturber.perturbation(ori_pose.copy(), self.perturbation_name, self.intensity)
                         
                         # Calculate the error matrix and apply it to the XYZ points
                         # This physically shifts the point cloud to simulate sensor misalignment
@@ -134,6 +139,13 @@ class LidarPerturberNode:
                         transformed_xyz = np.dot(xyz1, error_matrix.T)
                         perturbed_points = points_np.copy()
                         perturbed_points[:, :3] = transformed_xyz[:, :3]
+                    elif self.perturbation_name == "fulltrajectory_noise":
+                        perturbed_points = self.perturber.perturbation(
+                            points_np,
+                            self.perturbation_name,
+                            self.intensity,
+                            pc_pose=ori_pose
+                        )
                     else:
                         perturbed_points = self.perturber.perturbation(
                             points_np, 

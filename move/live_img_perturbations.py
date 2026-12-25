@@ -33,8 +33,8 @@ class ThesisPerturber:
             "object_overlay","static_lightning_filter", "static_smoke_filter","static_sun_filter","static_rain_filter",#45
             "static_snow_filter", # all works until here 
         ]
-        PERTURBATION_NAMES_no_static_no_dynamic = ["new_rain_filter", # 30 frames with intensity 0, 21 at int 1
-            "new_dynamic_rain_filter", # 29.9 frames with intensity 0, 18 at int 1
+        PERTURBATION_NAMES_no_static_no_dynamic = ["procedural_rain_static", # 30 frames with intensity 0, 21 at int 1
+            "procedural_rain_dynamic", # 29.9 frames with intensity 0, 18 at int 1
             "dynamic_snow_filter",
     "dynamic_rain_filter",
     "dynamic_raindrop_filter",

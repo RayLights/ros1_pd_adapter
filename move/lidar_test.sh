@@ -4,7 +4,7 @@
 # LiDAR Perturbation Test & Performance Profiler
 # ==========================================
 
-TOTAL_PERTURBATIONS=28
+TOTAL_PERTURBATIONS=27
 MEASUREMENT_TIME=6  # How many seconds to measure the Hz for each test
 
 echo -e "\e[36mStarting LiDAR Perturbation Performance Test Sequence...\e[0m"
